@@ -7,6 +7,7 @@
 | [rivian-style](rivian-style/) | 参考 Rivian 的手机竖屏排法 | 最新一版，待确认 |
 | [long-shot](long-shot/) | 参考 Autopilot 的长镜头运镜 | 未采用：卡顿，不适合竖屏 |
 | [light-beam](light-beam/) | “一道光”照出车辆 | 未采用：好看，但没讲清经销商首页的重点 |
+| [legacy-site](legacy-site/) | 旧版静态网站（复制自 `legacy/frontend/`） | 仅作对照 |
 
 ## 怎么打开
 

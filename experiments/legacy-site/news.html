@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml" />
+  <title>Newsroom | YOLO-Motor</title>
+  <meta name="description" content="Follow vehicle arrivals, showroom updates and fleet partnerships in Ghana." />
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/editorial.css" />
+</head>
+<body>
+  <div id="site-header-mount"></div>
+
+  <main id="news-main"></main>
+
+  <dialog class="lux-dialog" id="article-modal" closedby="any" aria-labelledby="article-modal-title">
+    <div class="dialog-header">
+      <h1 id="article-modal-title">News</h1>
+      <button type="button" class="icon-close-btn" id="article-close-btn" aria-label="Close article">✕</button>
+    </div>
+    <div class="dialog-body" id="article-modal-body"></div>
+  </dialog>
+
+  <div id="site-footer-mount"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    (function () {
+      const DATA = window.YOLO_DATA;
+      const APP = window.YOLO_APP;
+      const main = document.getElementById("news-main");
+      const modal = document.getElementById("article-modal");
+      const articles = [...DATA.news].sort((a, b) => b.date.localeCompare(a.date));
+      const categories = [...new Map(articles.map((n) => [n.category.en, n.category])).values()];
+      const labels = { "New Arrival": "Arrivals", "Showroom Update": "Showroom", "Partnership": "Partners", "Market Insight": "Insights" };
+      let activeCat = "ALL";
+
+      const details = {
+        "NW-01": {
+          en: "If you’re comparing a pickup and an SUV, ask your advisor to arrange both for the same visit. We can also check available trims and colours before you travel to Spintex Road.",
+          zh: "如果您正考虑在皮卡和 SUV 中做选择，可以请顾问安排同场看车。出发前往 Spintex Road 展厅前，也可以提前确认配置和现车颜色。"
+        },
+        "NW-02": {
+          en: "At the new service bay, a technician can walk you through the inspection record. Take the time to discuss parts availability and your first service with an advisor in the lounge.",
+          zh: "在新检测工位，技师会与您一同查看车辆检查记录。您还可以在休息区与顾问确认常用配件供应情况，以及首次保养的时间安排。"
+        },
+        "NW-03": {
+          en: "The fleet team will match pickup specifications to each site, then coordinate dispatch through Tema. Project managers can discuss vehicle capacity, terrain and delivery dates directly with the team.",
+          zh: "车队服务团队将根据不同工地的路况确定皮卡配置，再统筹特马港的交付安排。项目负责人可与团队直接沟通载重、道路条件及用车日期。"
+        },
+        "NW-04": {
+          en: "Before shipment, check the chassis number against the commercial invoice and export documents. For a hybrid, confirm its powertrain classification with your clearing agent. Ask for an itemised estimate at current rates before approving the landed cost."
+        }
+      };
+
+      function articleDate(n) {
+        const locale = APP.lang === "zh" ? "zh-CN" : "en-GB";
+        return new Date(n.date).toLocaleDateString(locale, {
+          month: "short", year: "numeric", day: "numeric", timeZone: "UTC"
+        });
+      }
+
+      function languageNotice(n) {
+        return APP.lang === "zh" && !n.title.zh ? '<span class="ed-language">英文原文</span>' : "";
+      }
+
+      function renderNewsPage() {
+        const zh = APP.lang === "zh";
+        document.title = (zh ? "新闻中心" : "Newsroom") + " | YOLO-Motor";
+        main.innerHTML = `
+          <header class="editorial-hero">
+            <img src="assets/media/scene-cabin-leather.jpg" alt="" fetchpriority="high" />
+            <div class="container">
+              <div class="ed-label">YOLO-Motor &nbsp; / &nbsp; ${zh ? "加纳" : "Ghana"}</div>
+              <h1>${zh ? "新闻中心" : "Newsroom"}</h1>
+              <div class="ed-nav" role="group" aria-label="${zh ? "新闻分类" : "News categories"}">
+                <button type="button" data-news-cat="ALL">${zh ? "全部" : "All"}</button>
+                ${categories.map((c) => `<button type="button" data-news-cat="${c.en}">${zh ? APP.pick(c) : labels[c.en] || c.en}</button>`).join("")}
+              </div>
+            </div>
+          </header>
+          <div class="ed-section">
+            <div class="container ed-news" aria-live="polite"></div>
+          </div>
+        `;
+        renderArticles();
+      }
+
+      function renderArticles() {
+        const zh = APP.lang === "zh";
+        main.querySelectorAll("[data-news-cat]").forEach((btn) => {
+          btn.setAttribute("aria-pressed", String(btn.dataset.newsCat === activeCat));
+        });
+        const filtered = articles.filter((n) => activeCat === "ALL" || n.category.en === activeCat);
+        main.querySelector(".ed-news").innerHTML = filtered.map((n, i) => `
+          <article class="ed-split ed-story reveal" id="${n.id}">
+            <button class="ed-photo" data-read-news="${n.id}" aria-label="${APP.pick(n.title)}" tabindex="-1">
+              <img src="${n.image}" alt="" loading="${i ? "lazy" : "eager"}" />
+            </button>
+            <div>
+              <div class="ed-meta">
+                <span class="ed-label">${APP.pick(n.category)}</span>
+                <time datetime="${n.date}">${articleDate(n)}</time> ${languageNotice(n)}
+              </div>
+              <h2 class="ed-headline">${APP.pick(n.title)}</h2>
+              <p class="ed-text">${APP.pick(n.summary)}</p>
+              <div class="ed-actions">
+                <button type="button" class="ed-link" data-read-news="${n.id}">${zh ? "阅读全文" : "Read article"} ${APP.ICONS.arrowUpRight}</button>
+                <button type="button" class="ed-link" data-open-inquiry="">${APP.t("ctaContactSales")}</button>
+              </div>
+            </div>
+          </article>
+        `).join("");
+        APP.observeReveals(main);
+      }
+
+      function openArticle(id) {
+        const n = articles.find((item) => item.id === id);
+        if (!n) return;
+        const zh = APP.lang === "zh";
+        const related = articles.filter((item) => item !== n).slice(0, 2);
+        const body = document.getElementById("article-modal-body");
+        document.getElementById("article-close-btn").ariaLabel = zh ? "关闭文章" : "Close article";
+        document.getElementById("article-modal-title").textContent = APP.pick(n.category) + " · " + articleDate(n);
+        body.innerHTML = `
+          <div class="ed-photo"><img src="${n.image}" alt="" /></div>
+          ${languageNotice(n)}
+          <h2 class="ed-headline">${APP.pick(n.title)}</h2>
+          <p class="ed-text">${APP.pick(n.summary)}</p>
+          ${details[id] ? `<p class="ed-text">${APP.pick(details[id])}</p>` : ""}
+          <div class="ed-actions">
+            <a href="vehicles.html" class="btn btn-glass btn-sm">${APP.t("ctaExploreVehicles")}</a>
+            <button type="button" class="btn btn-aurora btn-sm" id="article-inquire-btn">${APP.t("ctaContactSales")}</button>
+          </div>
+          <h3 class="ed-label">${zh ? "相关资讯" : "Related news"}</h3>
+          ${related.map((item) => `
+            <button type="button" data-switch-article="${item.id}" class="ed-related">
+              ${APP.pick(item.title)} ${APP.ICONS.arrowUpRight}
+            </button>
+          `).join("")}
+        `;
+
+        body.scrollTop = 0;
+        if (!modal.open) modal.showModal();
+        history.replaceState(null, "", "#" + n.id);
+      }
+
+      main.addEventListener("click", (e) => {
+        const cat = e.target.closest("[data-news-cat]")?.dataset.newsCat;
+        if (cat && cat !== activeCat) {
+          activeCat = cat;
+          renderArticles();
+        }
+        const read = e.target.closest("[data-read-news]");
+        if (read) openArticle(read.dataset.readNews);
+      });
+      modal.addEventListener("click", async (e) => {
+        const next = e.target.closest("[data-switch-article]");
+        if (next) openArticle(next.dataset.switchArticle);
+        if (e.target.closest("#article-close-btn")) APP.closeTopLayer(modal);
+        if (e.target.closest("#article-inquire-btn")) {
+          await APP.closeTopLayer(modal);
+          APP.openInquiryModal("");
+        }
+      });
+      modal.addEventListener("close", () => {
+        history.replaceState(null, "", location.href.split("#")[0]);
+      });
+      document.addEventListener("DOMContentLoaded", () => {
+        APP.bindDialogLightDismissFallback(modal);
+        renderNewsPage();
+        if (location.hash) openArticle(location.hash.slice(1));
+      });
+      window.addEventListener("yolo:langchange", () => {
+        renderNewsPage();
+        if (modal.open) openArticle(location.hash.slice(1));
+      });
+    })();
+  </script>
+</body>
+</html>

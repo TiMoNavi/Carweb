@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml" />
+  <title>Visit a showroom | YOLO-Motor</title>
+  <meta name="description" content="Visit the Accra showroom, find the Tema and Guangzhou offices or arrange a private viewing with YOLO-Motor." />
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/editorial.css" />
+</head>
+<body>
+  <div id="site-header-mount"></div>
+
+  <main id="contact-main"></main>
+
+  <div id="site-footer-mount"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    (function () {
+      const DATA = window.YOLO_DATA;
+      const APP = window.YOLO_APP;
+
+      function renderContactPage() {
+        const lang = APP.lang;
+        const zh = lang === "zh";
+        const main = document.getElementById("contact-main");
+        const activeLoc = main.querySelector("[data-active-loc]")?.dataset.activeLoc || DATA.locations[0].id;
+        const previousForm = main.querySelector("#inline-contact-form");
+        const savedRef = main.querySelector("#page-inq-ref")?.textContent;
+        const optionsHTML = DATA.vehicles
+          .map((v) => `<option value="${v.id}">${APP.pick(v.shortName || v.name)} · ${APP.formatPrice(v).text}</option>`)
+          .join("");
+        document.title = (zh ? "联系我们" : "Contact us") + " | YOLO-Motor";
+
+        main.innerHTML = `
+          <header class="editorial-hero">
+            <img src="assets/media/atelier-hero-showroom.jpg" alt="" fetchpriority="high" />
+            <div class="container">
+              <div class="ed-label">${APP.t("navContact")}</div>
+              <h1>${zh ? "到店看车" : "Visit our showroom"}</h1>
+              <nav class="ed-nav" aria-label="${APP.t("navContact")}">
+                <a href="#map-section">${zh ? "地址与路线" : "Locations &amp; directions"} ${APP.ICONS.pin}</a>
+                <a href="#general-consultation">${zh ? "预约看车" : "Book a viewing"} ${APP.ICONS.arrowUpRight}</a>
+              </nav>
+            </div>
+          </header>
+
+          <section class="ed-section" id="map-section" aria-label="${zh ? "展厅地图" : "Showroom map"}">
+            <div class="container">
+              <div id="contact-showroom-widget" data-active-loc="${activeLoc}"></div>
+            </div>
+          </section>
+
+          <section class="ed-section ed-panel" id="general-consultation">
+            <div class="container ed-form-layout">
+              <div class="ed-form-heading reveal">
+                <span class="ed-label">${zh ? "预约与咨询" : "Vehicle enquiries"}</span>
+                <h2 class="ed-title">${zh ? "与顾问聊聊" : "Talk to an advisor"}</h2>
+                <p class="ed-text">${zh
+                  ? "还没想好选哪款车？告诉我们您的用车需求，也可以直接预约到店看车。"
+                  : "Still deciding? Tell us what you need from your next car, ask a question or request a showroom visit."}</p>
+              </div>
+              <div class="ed-form-content reveal">
+                <div id="page-inq-form-wrap">
+                  <form id="inline-contact-form" novalidate>
+                    <input type="hidden" name="idempotencyKey" value="${APP.generateIdempotencyKey()}" />
+                    <div class="form-grid">
+                      <div class="form-field">
+                        <label for="c-name">${APP.t("formName")} <span class="req-star">*</span></label>
+                        <input class="input-control" id="c-name" name="name" type="text" autocomplete="name" placeholder="Kwame Mensah" />
+                        <div class="field-error" data-err-for="name"></div>
+                      </div>
+
+                      <div class="form-field">
+                        <label for="c-country">${APP.t("formCountry")} <span class="req-star">*</span></label>
+                        <select class="input-control" id="c-country" name="country">
+                          <option value="Ghana">${zh ? "加纳" : "Ghana"}</option>
+                          <option value="Nigeria">${zh ? "尼日利亚" : "Nigeria"}</option>
+                          <option value="Côte d'Ivoire">${zh ? "科特迪瓦" : "Côte d'Ivoire"}</option>
+                          <option value="Kazakhstan">${zh ? "哈萨克斯坦" : "Kazakhstan"}</option>
+                          <option value="China">${zh ? "中国" : "China"}</option>
+                          <option value="Other">${zh ? "其他" : "Other"}</option>
+                        </select>
+                      </div>
+
+                      <div class="form-field">
+                        <label for="c-phone">${APP.t("formPhone")} <span class="req-star">*</span></label>
+                        <div class="phone-group">
+                          <select class="input-control font-mono" name="dialCode" aria-label="${zh ? "国际区号" : "Dial code"}">
+                            <option value="+233">GH +233</option>
+                            <option value="+234">NG +234</option>
+                            <option value="+225">CI +225</option>
+                            <option value="+7">KZ +7</option>
+                            <option value="+86">CN +86</option>
+                          </select>
+                          <input class="input-control font-mono" id="c-phone" name="phone" type="tel" autocomplete="tel-national" placeholder="24 123 4567" />
+                        </div>
+                        <div class="field-error" data-err-for="phone"></div>
+                      </div>
+
+                      <div class="form-field">
+                        <label for="c-email">${APP.t("formEmail")} <span class="req-star">*</span></label>
+                        <input class="input-control" id="c-email" name="email" type="email" autocomplete="email" placeholder="name@company.com" />
+                        <div class="field-error" data-err-for="email"></div>
+                      </div>
+
+                      <div class="form-field">
+                        <label for="c-city">${APP.t("formCity")}</label>
+                        <input class="input-control" id="c-city" name="city" type="text" autocomplete="address-level2" placeholder="Accra / Kumasi / Tema" />
+                      </div>
+
+                      <div class="form-field">
+                        <label for="c-vehicle">${APP.t("formVehicle")}</label>
+                        <select class="input-control" id="c-vehicle" name="vehicleId">
+                          <option value="">${APP.t("formVehicleGeneral")}</option>
+                          ${optionsHTML}
+                        </select>
+                      </div>
+
+                      <div class="form-field span-2">
+                        <label for="c-msg">${APP.t("formMessage")}</label>
+                        <textarea class="input-control" id="c-msg" name="message" rows="4"></textarea>
+                      </div>
+
+                      <div class="form-field span-2" style="gap:0.65rem;">
+                        <label class="check-row">
+                          <input type="checkbox" name="wantVisit" checked />
+                          <span>${APP.t("formVisit")}</span>
+                        </label>
+                        <label class="check-row">
+                          <input type="checkbox" name="consent" />
+                          <span>${APP.t("formConsent")} <a href="#privacy" style="color:var(--cyan-300);text-decoration:underline;">${APP.t("formPrivacyLink")}</a> <span class="req-star">*</span></span>
+                        </label>
+                        <div class="field-error" data-err-for="consent"></div>
+                      </div>
+                    </div>
+
+                    <p class="ed-note">${zh ? "预览版仅将信息保存在本机浏览器，销售团队不会收到此留言。" : "This preview saves your details in this browser only. Your message won’t reach the sales team."}</p>
+                    <button type="submit" class="btn btn-aurora">${APP.t("formSubmit")} ${APP.ICONS.arrowUpRight}</button>
+                  </form>
+                </div>
+
+                <div id="page-inq-success" class="inquiry-success-box" hidden>
+                  <div class="success-icon">${APP.ICONS.check}</div>
+                  <h2>${zh ? "留言已保存在本机" : "Saved in this browser"}</h2>
+                  <p class="ed-text">${zh ? "预览编号" : "Preview reference"} <strong id="page-inq-ref"></strong></p>
+                  <div>
+                    <button type="button" class="btn btn-glass" id="page-inq-another">
+                      ${lang === "zh" ? "继续提交另一条咨询" : "Submit Another Inquiry"}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="ed-section" id="privacy">
+            <div class="container ed-form-layout">
+              <h2 class="ed-label">${APP.ICONS.lock} ${APP.t("footerPrivacy")}</h2>
+              <p class="ed-text">${zh
+                ? "我们使用您的联系方式回复问题、安排展厅看车，不会公开展示您的电话号码或电子邮箱。此预览仅在本机浏览器保存咨询记录，清除网站数据即可移除。"
+                : "We use your contact details to answer questions and arrange showroom visits. We keep your phone number and email private. This preview stores enquiries in this browser only. Clear site data to remove them."}</p>
+            </div>
+          </section>
+        `;
+
+        APP.renderShowroomWidget("contact-showroom-widget");
+
+        const form = document.getElementById("inline-contact-form");
+        const success = document.getElementById("page-inq-success");
+        function showSaved(refId) {
+          document.getElementById("page-inq-ref").textContent = refId;
+          document.getElementById("page-inq-form-wrap").hidden = true;
+          success.hidden = false;
+        }
+        if (savedRef) {
+          showSaved(savedRef);
+        } else if (previousForm) {
+          for (const field of previousForm.elements) {
+            const next = field.name && form.elements.namedItem(field.name);
+            if (!next) continue;
+            if (field.type === "checkbox") next.checked = field.checked;
+            else next.value = field.value;
+          }
+        }
+        const dialCodes = { Ghana: "+233", Nigeria: "+234", "Côte d'Ivoire": "+225", Kazakhstan: "+7", China: "+86" };
+        form.elements.country.addEventListener("change", () => {
+          const code = dialCodes[form.elements.country.value];
+          if (code) form.elements.dialCode.value = code;
+        });
+        form.addEventListener("submit", (e) => {
+          e.preventDefault();
+          APP.validateAndSubmitForm(form, (refId) => {
+            showSaved(refId);
+            success.scrollIntoView({ block: "center" });
+          });
+          form.querySelector(".is-invalid")?.focus();
+        });
+
+        document.getElementById("page-inq-another")?.addEventListener("click", () => {
+          form.reset();
+          form.elements.idempotencyKey.value = APP.generateIdempotencyKey();
+          document.getElementById("page-inq-ref").textContent = "";
+          success.hidden = true;
+          document.getElementById("page-inq-form-wrap").hidden = false;
+          form.elements.name.focus();
+        });
+
+        APP.observeReveals(main);
+      }
+
+      document.addEventListener("DOMContentLoaded", renderContactPage);
+      window.addEventListener("yolo:langchange", renderContactPage);
+    })();
+  </script>
+</body>
+</html>

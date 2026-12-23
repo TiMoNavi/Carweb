@@ -1,0 +1,46 @@
+YOLO-Motor 车型预览图来源
+
+仅用于静态设计预览。各图为同车型的外观示意，部分年款、配置、车身颜色、轮毂和实车可能有差异。图片版权归各权利人所有。正式投放前请核实图片授权及车辆信息。
+原始透明底车图保留原图透明度，裁去多余空白并转为 WebP。白底货车图提取车身轮廓并保留透明背景。
+
+YM-GH-001.webp   Toyota UAE • Land Cruiser Prado 250，白色 TXR 示例
+https://dam.alfuttaim.com/dx/api/dam/v1/collections/5e454cac-cd70-43f5-bcfc-86deb0009e27/items/51b04596-a0a1-4206-855f-2da4adde6345/renditions/0d236e9e-e56a-45d3-9464-d7c8226fd687?binary=true
+
+YM-GH-001-2.webp   Toyota UAE • Land Cruiser Prado 250，银灰色侧面
+https://dam.alfuttaim.com/dx/api/dam/v1/collections/905e3899-275f-4283-87f8-b058e6675117/items/fce1ac8a-a15b-4ca6-87c5-af0b4d43ce9c/renditions/84187a36-4b30-4d3b-ad61-0dcd25b1820b?binary=true&mformat=true
+
+YM-GH-002.webp   Toyota UAE • Hilux 双排皮卡，黑色 2.8 L 车型示例，年款和版本有差异
+https://dam.alfuttaim.com/dx/api/dam/v1/collections/c74476c4-c7bb-4d80-acb4-ae96a5e6b76e/items/9c7cf067-91a5-4f7c-8fa8-173f697b2be2/renditions/73d4cc95-8452-4b1c-a8fb-c604bcef92e8?binary=true&mformat=true
+
+YM-GH-002-2.webp   Toyota UAE • Hilux 双排皮卡，银色侧面
+https://dam.alfuttaim.com/dx/api/dam/v1/collections/c74476c4-c7bb-4d80-acb4-ae96a5e6b76e/items/849b6c49-b212-4215-a591-1c9b0bac19de/renditions/4d8b828b-fc3c-4c98-b595-42fdc9393b53?binary=true&mformat=true
+
+YM-GH-003.webp   Bitauto • 方程豹钛 3，银蓝色
+https://global-img.bitauto.com/usercenter/car/20250624/995/w1600_yichecar_075325799524708.png
+
+YM-GH-003-2.webp   方程豹官网 • 钛 3，紫色侧面
+https://www.fangchengbao.com/material/fangchengbao-cn1/toubudaohang/chexi/tai3-xiading-chexi.png
+
+YM-GH-004.webp   Lexus Saudi Arabia • LX，白色 VIP 版
+https://edge.sitecorecloud.io/abdullatifj9343-aljmotorsb309-aljprod6e5f-d335/media/project/alj/alj-motors/lexus/lexus-ksa/vehicles/suv/lx/grades/color-selector/vp/exterior/085/lx_26_vp_085_la41_2_045_hq.webp
+
+YM-GH-005.webp   Bitauto • 理想 L7，白色
+https://global-img.bitauto.com/usercenter/car/20250430/677/w1600_yichecar_601966067789441.png
+
+YM-GH-006.webp   Bitauto • 比亚迪秦 L，白色
+https://global-img.bitauto.com/usercenter/car/20250430/154/w1600_yichecar_601954715480389.png
+
+YM-GH-007.webp   Toyota UAE • Land Cruiser，白色混动版本示例，年款和版本有差异
+https://dam.alfuttaim.com/dx/api/dam/v1/collections/ddf77cdd-ab47-4c48-8103-4b2aad8dcd32/items/33a6fc3a-da6d-4978-8f11-7459a39fdf0b/renditions/8a5657cb-d896-4ff6-9910-2c0e84b04298?binary=true&mformat=true
+
+YM-GH-007-2.webp   Toyota UAE • Land Cruiser，白色侧面
+https://dam.alfuttaim.com/dx/api/dam/v1/collections/905e3899-275f-4283-87f8-b058e6675117/items/fdaa27af-47ba-424b-a8e2-f7b4605513a1/renditions/b337c0cb-ab47-4a83-b4ba-3886192d6418?binary=true&mformat=true
+
+YM-GH-008.webp   Hyundai USA • Elantra，白色 N Line 示例
+https://s7d1.scene7.com/is/image/hyundai/2025-elantra-ice-n-line-fwd-atlas-white-vehicle-browse-hero?wid=1400&fmt=png-alpha
+
+YM-GH-009.webp   HOWO Trucks • HOWO TX 8×4 自卸货车，红色驾驶室
+https://www.howotrucks.com/storage/uploads/images/202509/09/1757387751_E9vACVscV0.jpg
+
+YM-GH-009-2.webp   HOWO Trucks • HOWO TX 8×4 自卸货车，红色货斗后视角
+https://www.howotrucks.com/storage/uploads/images/202509/08/1757297230_LhSc7TdhvH.jpg
