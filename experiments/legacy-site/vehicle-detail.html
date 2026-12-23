@@ -1,0 +1,207 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml" />
+  <title>Vehicle details | YOLO-Motor Ghana</title>
+  <meta name="description" content="View photos, specifications and local pricing, or arrange an Accra showroom visit with YOLO-Motor." />
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/catalog.css" />
+</head>
+<body>
+  <div id="site-header-mount"></div>
+  <main id="detail-mount"></main>
+  <div id="site-footer-mount"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/compare.js"></script>
+  <script>
+    (function () {
+      const DATA = window.YOLO_DATA;
+      const APP = window.YOLO_APP;
+      const compare = window.YOLO_COMPARE;
+      const mount = document.getElementById("detail-mount");
+      const id = new URLSearchParams(location.search).get("id") || "YM-GH-005";
+      const car = DATA.vehicles.find(v => v.id === id);
+      const photos = car ? [...new Set([car.image, ...(car.gallery || [])].filter(Boolean))] : [];
+      const accra = DATA.locations.find(l => l.isPrimary) || DATA.locations[0];
+      let active = 0;
+
+      function showPhoto(index) {
+        const next = (index + photos.length) % photos.length;
+        if (next === active) return;
+        active = next;
+        const gallery = mount.querySelector(".detail-gallery");
+        gallery.querySelectorAll("[data-photo-idx]").forEach((item, idx) => {
+          item.setAttribute("aria-pressed", idx === active);
+        });
+        const photo = gallery.querySelector(".gallery-photo");
+        photo.src = photos[active];
+        if (window.matchMedia("(prefers-reduced-motion: no-preference)").matches) {
+          photo.animate([
+            {opacity: 0.2, transform: "scale(1.035)"},
+            {opacity: 1, transform: "scale(1)"}
+          ], {duration: 460, easing: "ease-out"});
+        }
+        gallery.querySelector(".gallery-count").textContent = `${active + 1} / ${photos.length}`;
+      }
+
+      function bindGallery() {
+        const gallery = mount.querySelector(".detail-gallery");
+        gallery.addEventListener("click", event => {
+          const thumb = event.target.closest("[data-photo-idx]");
+          if (thumb) showPhoto(Number(thumb.dataset.photoIdx));
+          const direction = event.target.closest("[data-step]");
+          if (direction) showPhoto(active + Number(direction.dataset.step));
+        });
+        gallery.addEventListener("keydown", event => {
+          if (event.key === "ArrowLeft") showPhoto(active - 1);
+          if (event.key === "ArrowRight") showPhoto(active + 1);
+        });
+        let start;
+        const stage = gallery.querySelector(".gallery-frame");
+        stage.addEventListener("touchstart", event => {
+          start = event.touches.length === 1 ? event.touches[0] : null;
+        }, {passive: true});
+        stage.addEventListener("touchend", event => {
+          if (!start) return;
+          const end = event.changedTouches[0];
+          const dx = end.clientX - start.clientX;
+          if (Math.abs(dx) > Math.max(45, Math.abs(end.clientY - start.clientY))) {
+            showPhoto(active + (dx > 0 ? -1 : 1));
+          }
+          start = null;
+        });
+      }
+
+      function renderDetail() {
+        const zh = APP.lang === "zh";
+        if (!car) {
+          document.title = zh ? "车辆已下架 | YOLO-Motor" : "Vehicle unavailable | YOLO-Motor";
+          mount.innerHTML = `
+            <section class="container no-stock">
+              ${APP.ICONS.car}
+              <h1>${zh ? "该车辆已下架或售出" : "This vehicle is no longer available"}</h1>
+              <p>${zh ? "浏览其他在售车型，或联系我们寻找类似车辆。" : "Browse our current selection or ask our team to find a similar model."}</p>
+              <div>
+                <a href="vehicles.html" class="btn btn-aurora">${APP.t("ctaExploreVehicles")}</a>
+                <button type="button" class="btn btn-glass" data-open-inquiry="">${APP.t("ctaContactSales")}</button>
+              </div>
+            </section>
+          `;
+          return;
+        }
+
+        const name = APP.pick(car.name);
+        const price = APP.formatPrice(car);
+        const specs = car.specs;
+        const related = DATA.vehicles.filter(v =>
+          v.id !== car.id && (v.category === car.category || v.brand === car.brand)
+        ).slice(0, 3);
+        const specEntries = [
+          [zh ? "行驶里程" : "Mileage", specs.mileage],
+          [zh ? "动力系统" : "Powertrain", APP.pick(specs.powertrain)],
+          [zh ? "变速箱" : "Transmission", APP.pick(specs.transmission)],
+          [zh ? "驱动方式" : "Drivetrain", specs.drivetrain],
+          [zh ? "外观与内饰" : "Color & trim", APP.pick(specs.color)],
+          [zh ? "座位数" : "Seats", specs.seats],
+          [zh ? "排量 / 电池容量" : "Capacity", specs.displacement]
+        ].filter(([, value]) => value);
+        const condition = APP.t(car.condition === "new" ? "condNew" : "condUsed");
+        const categories = {Sedan: "轿车", Pickup: "皮卡", Commercial: "商用车"};
+        const category = zh ? categories[car.category] || car.category : car.category;
+        document.title = `${name} | YOLO-Motor`;
+        mount.innerHTML = `
+          <div class="container">
+            <a class="detail-back" href="vehicles.html">${APP.ICONS.arrowLeft} ${zh ? "全部车型" : "All vehicles"}</a>
+            <section class="model-overview">
+              <div class="detail-gallery reveal" role="group" aria-label="${zh ? "车辆图片" : "Vehicle photos"}">
+                <div class="gallery-frame">
+                  <img class="gallery-photo" src="${photos[active]}" alt="${name}" fetchpriority="high" />
+                  ${photos.length > 1 ? `
+                    <div class="photo-controls">
+                      <button type="button" data-step="-1" aria-label="${zh ? "上一张" : "Previous image"}">${APP.ICONS.arrowLeft}</button>
+                      <span class="gallery-count" aria-live="polite">${active + 1} / ${photos.length}</span>
+                      <button type="button" data-step="1" aria-label="${zh ? "下一张" : "Next image"}">${APP.ICONS.arrowRight}</button>
+                    </div>
+                  ` : ""}
+                </div>
+                ${photos.length > 1 ? `
+                  <div class="gallery-thumbs">
+                    ${photos.map((src, index) => `
+                      <button type="button" data-photo-idx="${index}" aria-pressed="${index === active}"
+                              aria-label="${zh ? "图片" : "Image"} ${index + 1}">
+                        <img src="${src}" alt="" />
+                      </button>
+                    `).join("")}
+                  </div>
+                ` : ""}
+                <p class="photo-note">${zh ? "图片仅供参考，颜色与配置以实车为准。" : "Images are for illustration. Actual colors and equipment may vary."}</p>
+              </div>
+
+              <div class="model-info reveal reveal-delay-1">
+                <div class="model-meta">
+                  <span>${condition} · ${car.year} · ${category}</span>
+                  ${compare.control(car)}
+                </div>
+                <h1>${name}</h1>
+                <p>${APP.pick(car.summary)}</p>
+                <div class="model-price">
+                  <span>${zh ? "加纳参考价" : "Ghana reference price"}</span>
+                  <strong>${price.text}</strong>
+                  <small>${APP.pick(car.priceNote)}</small>
+                </div>
+                <button type="button" class="btn btn-aurora btn-lg model-inquiry" data-open-inquiry="${car.id}">
+                  ${APP.t("ctaInquireCar")} ${APP.ICONS.arrowUpRight}
+                </button>
+                <div class="model-contacts">
+                  <a href="https://wa.me/${accra.whatsapp}" target="_blank" rel="noopener">${APP.ICONS.whatsapp} WhatsApp</a>
+                  <a href="tel:${accra.phone.replace(/\s+/g, "")}">${APP.ICONS.phone} ${accra.phone}</a>
+                </div>
+              </div>
+            </section>
+
+            <section class="model-details">
+              <div class="reveal">
+                <h2>${zh ? "技术参数" : "Specifications"}</h2>
+                <dl>
+                  ${specEntries.map(([label, value]) => `<div><dt>${label}</dt><dd>${value}</dd></div>`).join("")}
+                  <div><dt>${zh ? "车辆编号" : "Vehicle ID"}</dt><dd>${car.id}</dd></div>
+                </dl>
+              </div>
+              <div class="reveal reveal-delay-1">
+                <h2>${zh ? "车型亮点" : "Highlights"}</h2>
+                <ul>
+                  ${(APP.pick(car.highlights) || []).map(item => `<li>${APP.ICONS.check}${item}</li>`).join("")}
+                </ul>
+                <div class="model-location">
+                  <a href="contact.html#map-section">${APP.ICONS.pin}${APP.pick(accra.name)} ${APP.ICONS.arrowUpRight}</a>
+                  <p>${zh ? "最终报价与交付安排请到阿克拉展厅确认。" : "Visit our Accra showroom to confirm the final price and arrange handover."}</p>
+                  <a href="mailto:${accra.email}">${accra.email}</a>
+                </div>
+              </div>
+            </section>
+          </div>
+          ${related.length ? `
+            <section class="section-mist model-related">
+              <div class="container">
+                <h2>${zh ? "相似车型" : "Similar vehicles"}</h2>
+                <div class="vehicle-grid">
+                  ${related.map(v => APP.renderVehicleCardHTML(v, compare.control(v))).join("")}
+                </div>
+              </div>
+            </section>
+          ` : ""}
+        `;
+        if (photos.length > 1) bindGallery();
+        APP.observeReveals(mount);
+      }
+
+      document.addEventListener("DOMContentLoaded", renderDetail);
+      window.addEventListener("yolo:langchange", renderDetail);
+    })();
+  </script>
+</body>
+</html>

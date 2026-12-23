@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml" />
+  <title>Owner stories | YOLO-Motor</title>
+  <meta name="description" content="Meet drivers in Ghana, discover how they chose their vehicles and share your showroom experience." />
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/editorial.css" />
+</head>
+<body>
+  <div id="site-header-mount"></div>
+
+  <main id="stories-main"></main>
+
+  <div id="site-footer-mount"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    (function () {
+      const DATA = window.YOLO_DATA;
+      const APP = window.YOLO_APP;
+
+      const approvedFeedback = [
+        {
+          author: "Kofi Acheampong",
+          type: { en: "Showroom visit", zh: "展厅体验" },
+          date: "2026-12-10",
+          content: {
+            en: "At Spintex Road, the advisor walked us through the duties on the car. My family loved the seats in the hybrid.",
+            zh: "在 Spintex Road 展厅，顾问帮我们逐项核对了关税明细。家里人都很喜欢那台混动车的座椅。"
+          }
+        },
+        {
+          author: "Nana Ama Serwaa",
+          type: { en: "Online enquiry", zh: "线上咨询" },
+          date: "2026-12-04",
+          content: {
+            en: "I could see prices in cedis on my phone. Ten minutes after I sent my enquiry, an advisor in Accra got in touch on WhatsApp.",
+            zh: "用手机就能看到以加纳塞地标注的车价。提交咨询十分钟后，阿克拉的顾问就通过 WhatsApp 联系了我。"
+          }
+        }
+      ];
+
+      function previewNote() {
+        return APP.lang === "zh" ? "预览版仅将信息保存在本机浏览器，不会对外发送或发布。" : "This preview saves entries in this browser only. Nothing is sent or published.";
+      }
+
+      function saveEntry(event) {
+        event.preventDefault();
+        const form = event.currentTarget;
+        const fields = Object.fromEntries(new FormData(form));
+        const key = form.dataset.storyId ? "yolo_comments" : "yolo_feedback";
+        try {
+          const entries = JSON.parse(localStorage.getItem(key) || "[]");
+          entries.push({ ...fields, storyId: form.dataset.storyId, date: new Date().toISOString() });
+          localStorage.setItem(key, JSON.stringify(entries));
+          form.reset();
+          APP.showToast(APP.lang === "zh" ? "已保存在本机浏览器" : "Saved in this browser");
+        } catch {
+          APP.showToast(APP.lang === "zh" ? "保存失败，请启用浏览器存储后再试" : "Couldn’t save. Enable browser storage and try again.");
+        }
+      }
+
+      function renderStory(st) {
+        const zh = APP.lang === "zh";
+        const model = DATA.vehicles.find((v) => v.id === st.vehicleId);
+        return `
+          <article id="${st.id}" class="ed-story reveal">
+            <div class="ed-split">
+              <a href="vehicle-detail.html?id=${st.vehicleId}" class="ed-photo ${model ? "ed-model" : ""}" aria-label="${APP.pick(st.vehicleName)}">
+                <img src="${model?.image || st.image}" alt="" loading="lazy" />
+              </a>
+              <div>
+                <div class="ed-meta">
+                  <a href="vehicle-detail.html?id=${st.vehicleId}" class="ed-link">${APP.pick(st.vehicleName)} ${APP.ICONS.arrowUpRight}</a>
+                  <time datetime="${st.deliveredDate}">${st.deliveredDate}</time>
+                </div>
+                <h2 class="ed-headline">${APP.pick(st.title)}</h2>
+                <blockquote class="ed-text">“${APP.pick(st.excerpt)}”</blockquote>
+                <p class="ed-byline">${APP.pick(st.customer)}<span>${APP.pick(st.location)}</span></p>
+                <button class="ed-link comment-toggle" type="button" aria-controls="comments-${st.id}" aria-expanded="false">
+                  ${zh ? "评论" : "Comments"} (${st.comments.length}) <span aria-hidden="true">+</span>
+                </button>
+              </div>
+            </div>
+            <div id="comments-${st.id}" class="ed-comments" hidden>
+              <div ${st.comments.length ? "" : "hidden"}>
+                ${st.comments.map((c) => `
+                  <div class="ed-meta">${c.author} <time datetime="${c.date}">${c.date}</time></div>
+                  <p class="ed-text">${APP.pick(c.content)}</p>
+                  ${c.reply ? `<div class="ed-reply">${APP.pick(c.reply)}</div>` : ""}
+                `).join("")}
+              </div>
+              <form class="story-comment-form" data-story-id="${st.id}">
+                <div class="form-grid">
+                  <label class="form-field">${zh ? "昵称" : "Name"} *
+                    <input class="input-control" name="nick" required />
+                  </label>
+                  <label class="form-field">${zh ? "邮箱（保密）" : "Email (private)"}
+                    <input class="input-control" name="email" type="email" />
+                  </label>
+                  <label class="form-field span-2">${zh ? "写下评论" : "Write a comment"} *
+                    <textarea class="input-control" name="comment" required rows="2"></textarea>
+                  </label>
+                </div>
+                <p class="ed-note">${previewNote()}</p>
+                <button type="submit" class="btn btn-glass btn-sm">${zh ? "提交评论" : "Submit comment"} ${APP.ICONS.arrowUpRight}</button>
+              </form>
+            </div>
+          </article>
+        `;
+      }
+
+      function renderStoriesPage() {
+        const lang = APP.lang;
+        const zh = lang === "zh";
+        const main = document.getElementById("stories-main");
+        const previousForms = new Map(Array.from(main.querySelectorAll("form"), (form) =>
+          [form.dataset.storyId || form.id, form]));
+        document.title = (zh ? "车主故事" : "Owner stories") + " | YOLO-Motor";
+
+        main.innerHTML = `
+          <header class="editorial-hero">
+            <img src="assets/media/cinema-coastal-gt.jpg" alt="" fetchpriority="high" />
+            <div class="container">
+              <div class="ed-label">${zh ? "加纳 · 交付故事" : "On the road in Ghana"}</div>
+              <h1>${zh ? "车主故事" : "Owner stories"}</h1>
+              <nav class="ed-nav" aria-label="${APP.t("navStories")}">
+                <a href="#customer-stories">${zh ? "交付故事" : "Stories"}</a>
+                <a href="#public-feedback">${zh ? "公开反馈" : "Reviews"}</a>
+                <a href="#submit-feedback">${zh ? "提交反馈" : "Share feedback"}</a>
+              </nav>
+            </div>
+          </header>
+
+          <section class="ed-section" id="customer-stories">
+            <div class="container">${DATA.stories.map(renderStory).join("")}</div>
+          </section>
+
+          <section class="ed-section ed-panel" id="public-feedback">
+            <div class="container">
+              <div class="reveal">
+                <span class="ed-label">${zh ? "公开反馈" : "Reviews"}</span>
+                <h2 class="ed-title">${zh ? "听听他们怎么说" : "In their own words"}</h2>
+              </div>
+              <div class="ed-columns">
+                ${approvedFeedback.map((fb) => `
+                  <article class="reveal">
+                    <div class="ed-meta">
+                      <span class="ed-label">${APP.pick(fb.type)}</span>
+                      <time datetime="${fb.date}">${fb.date}</time>
+                    </div>
+                    <blockquote>“${APP.pick(fb.content)}”</blockquote>
+                    <div class="ed-byline">${fb.author}</div>
+                  </article>
+                `).join("")}
+              </div>
+            </div>
+          </section>
+
+          <section class="ed-section" id="submit-feedback">
+            <div class="container ed-form-layout">
+              <div class="ed-form-heading reveal">
+                <span class="ed-label">${zh ? "提交反馈" : "Share feedback"}</span>
+                <h2 class="ed-title">${zh ? "说说您的体验" : "How did we do?"}</h2>
+                <p class="ed-text">${zh
+                  ? "欢迎分享在展厅或网站的体验。您的留言默认保密，未经允许不会公开。"
+                  : "Tell us about your showroom visit or time on our website. Your feedback stays private unless you choose to share it."}</p>
+              </div>
+              <div class="ed-form-content reveal">
+                <form id="visitor-feedback-form">
+                  <div class="form-grid">
+                    <div class="form-field">
+                      <label for="fb-name">${lang === "zh" ? "称呼" : "Your Name"} <span class="req-star">*</span></label>
+                      <input class="input-control" id="fb-name" name="name" required placeholder="Ama Boateng" />
+                    </div>
+
+                    <div class="form-field">
+                      <label for="fb-type">${lang === "zh" ? "反馈类型" : "Feedback Type"} <span class="req-star">*</span></label>
+                      <select class="input-control" id="fb-type" name="type">
+                        <option value="service">${lang === "zh" ? "服务反馈" : "Service Feedback"}</option>
+                        <option value="website">${lang === "zh" ? "网站建议" : "Website Suggestion"}</option>
+                        <option value="vehicle_crm">${lang === "zh" ? "车辆咨询" : "Vehicle enquiry"}</option>
+                        <option value="partner_crm">${lang === "zh" ? "合作咨询" : "Partnership enquiry"}</option>
+                        <option value="other">${lang === "zh" ? "其他" : "Other"}</option>
+                      </select>
+                    </div>
+
+                    <div class="form-field">
+                      <label for="fb-contact">${lang === "zh" ? "联系方式（选填，保密）" : "Contact (Optional, Private)"}</label>
+                      <input class="input-control" id="fb-contact" name="contact" placeholder="${zh ? "手机或邮箱" : "Phone or email"}" />
+                    </div>
+
+                    <div class="form-field">
+                      <label for="fb-city">${lang === "zh" ? "国家或城市（选填）" : "Country / City (Optional)"}</label>
+                      <input class="input-control" id="fb-city" name="city" placeholder="Accra, Ghana" />
+                    </div>
+
+                    <div class="form-field span-2">
+                      <label for="fb-body">${lang === "zh" ? "反馈正文" : "Message"} <span class="req-star">*</span></label>
+                      <textarea class="input-control" id="fb-body" name="body" rows="4" required></textarea>
+                    </div>
+
+                    <div class="form-field span-2" style="gap:0.6rem;">
+                      <label class="check-row">
+                        <input type="checkbox" id="fb-allow-contact" name="allow-contact" checked />
+                        <span>${lang === "zh" ? "愿意接受工作人员后续回访" : "Open to follow-up contact"}</span>
+                      </label>
+                      <label class="check-row">
+                        <input type="checkbox" id="fb-allow-public" name="allow-public" />
+                        <span>${lang === "zh" ? "同意审核通过后公开展示称呼与正文（不含联系方式）" : "Allow public display of name & review after moderation"}</span>
+                      </label>
+                    </div>
+                  </div>
+
+                  <p class="ed-note">${previewNote()}</p>
+                  <button type="submit" class="btn btn-aurora">${zh ? "提交反馈" : "Submit feedback"} ${APP.ICONS.arrowUpRight}</button>
+                </form>
+              </div>
+            </div>
+          </section>
+        `;
+
+        main.querySelectorAll(".comment-toggle").forEach((button) => {
+          button.addEventListener("click", () => {
+            const target = document.getElementById(button.getAttribute("aria-controls"));
+            target.hidden = !target.hidden;
+            button.setAttribute("aria-expanded", String(!target.hidden));
+            if (!target.hidden) target.scrollIntoView({ block: "nearest" });
+          });
+        });
+        main.querySelectorAll("form").forEach((form) => {
+          form.addEventListener("submit", saveEntry);
+          const previous = previousForms.get(form.dataset.storyId || form.id);
+          if (!previous) return;
+          if (form.dataset.storyId && !previous.parentElement.hidden) {
+            form.parentElement.hidden = false;
+            form.closest("article").querySelector(".comment-toggle").setAttribute("aria-expanded", "true");
+          }
+          for (const field of previous.elements) {
+            const next = field.name && form.elements.namedItem(field.name);
+            if (!next) continue;
+            if (field.type === "checkbox") next.checked = field.checked;
+            else next.value = field.value;
+          }
+        });
+        const fbType = document.getElementById("fb-type");
+        fbType.addEventListener("change", () => {
+          if (["vehicle_crm", "partner_crm"].includes(fbType.value)) {
+            APP.openInquiryModal("");
+            fbType.value = "service";
+          }
+        });
+
+        APP.observeReveals(main);
+      }
+
+      document.addEventListener("DOMContentLoaded", renderStoriesPage);
+      window.addEventListener("yolo:langchange", renderStoriesPage);
+    })();
+  </script>
+</body>
+</html>

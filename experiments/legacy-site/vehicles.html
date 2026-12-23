@@ -1,0 +1,180 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml" />
+  <title>Vehicles | YOLO-Motor Ghana</title>
+  <meta name="description" content="Browse new and pre-owned vehicles in Ghana, compare prices in GHS and ask our Accra sales team about a model." />
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/catalog.css" />
+</head>
+<body>
+  <div id="site-header-mount"></div>
+
+  <main>
+    <section class="collection-cover">
+      <img src="assets/media/atelier-hero-showroom.jpg" alt="" fetchpriority="high" />
+      <div class="container" id="vehicles-hero-mount"></div>
+    </section>
+
+    <section class="section-mist inventory">
+      <div class="container">
+        <div class="collection-controls" id="filter-controls-mount"></div>
+        <div id="results-count-label" role="status"></div>
+        <div class="vehicle-grid" id="catalog-grid"></div>
+        <div id="empty-state-mount" hidden></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer-mount"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/compare.js"></script>
+  <script>
+    (function () {
+      const DATA = window.YOLO_DATA;
+      const APP = window.YOLO_APP;
+      const compare = window.YOLO_COMPARE;
+      const params = new URLSearchParams(location.search);
+      const filters = document.getElementById("filter-controls-mount");
+      const brands = [...new Set(DATA.vehicles.map(v => v.brand))].sort();
+      const state = {
+        brand: params.get("brand") || "",
+        category: params.get("category") || "",
+        condition: params.get("condition") || "",
+        priceRange: params.get("priceRange") || "",
+        sort: params.get("sort") || "newest"
+      };
+
+      function filterAndSortVehicles() {
+        const [min, max] = state.priceRange.split("-").map(Number);
+        const list = DATA.vehicles.filter(v =>
+          (!state.brand || v.brand === state.brand) &&
+          (!state.category || v.category === state.category) &&
+          (!state.condition || v.condition === state.condition) &&
+          (!state.priceRange || (!v.isContactForPrice && v.priceGHS >= min && v.priceGHS <= max))
+        );
+        if (state.sort === "newest") {
+          return list.sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
+        }
+        return list.sort((a, b) => {
+          if (a.isContactForPrice !== b.isContactForPrice) return a.isContactForPrice ? 1 : -1;
+          return state.sort === "price-asc" ? a.priceGHS - b.priceGHS : b.priceGHS - a.priceGHS;
+        });
+      }
+
+      function renderControls() {
+        const zh = APP.lang === "zh";
+        document.title = zh ? "在售车型 | YOLO-Motor 加纳" : "Vehicles | YOLO-Motor Ghana";
+        document.getElementById("vehicles-hero-mount").innerHTML = `
+          <div class="collection-location">${APP.ICONS.pin} ${zh ? "加纳 · 阿克拉" : "Accra, Ghana"}</div>
+          <h1>${zh ? "在售车型" : "The collection"}</h1>
+          <p>${zh ? "探索新车与精选二手车，预约到店看车。" : "New and pre-owned vehicles at our Accra showroom."}</p>
+        `;
+
+        const fields = [
+          ["brand", "f-brand", zh ? "品牌" : "Brand", [
+            ["", zh ? "全部品牌" : "All brands"], ...brands.map(brand => [brand, brand])
+          ]],
+          ["category", "f-cat", zh ? "车型" : "Body style", [
+            ["", zh ? "全部车型" : "All styles"], ["SUV", "SUV &amp; 4×4"], ["Sedan", zh ? "轿车" : "Sedan"],
+            ["Pickup", zh ? "皮卡" : "Pickup"], ["Commercial", zh ? "商用车" : "Commercial"]
+          ]],
+          ["condition", "f-cond", zh ? "车况" : "Condition", [
+            ["", zh ? "全部车况" : "All conditions"], ["new", APP.t("condNew")], ["used", APP.t("condUsed")]
+          ]],
+          ["priceRange", "f-price", zh ? "预算 (GHS)" : "Price (GHS)", [
+            ["", zh ? "不限预算" : "Any price"],
+            ["0-350000", zh ? "35 万及以下" : "Up to 350,000"],
+            ["350000-750000", zh ? "35 万 – 75 万" : "350,000 – 750,000"],
+            ["750000-9999999", zh ? "75 万及以上" : "750,000 and up"]
+          ]],
+          ["sort", "f-sort", zh ? "排序" : "Sort by", [
+            ["newest", zh ? "最新发布" : "Newest first"],
+            ["price-asc", zh ? "价格从低到高" : "Lowest price"],
+            ["price-desc", zh ? "价格从高到低" : "Highest price"]
+          ]]
+        ];
+
+        filters.innerHTML = fields.map(([name, id, label, options]) => `
+          <div class="collection-field">
+            <label for="${id}">${label}</label>
+            <select name="${name}" id="${id}">
+              ${options.map(([value, text]) =>
+                `<option value="${value}" ${state[name] === value ? "selected" : ""}>${text}</option>`
+              ).join("")}
+            </select>
+          </div>
+        `).join("") + `
+          <button type="button" id="reset-filters-btn">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+              <path d="M3 4v6h6M3 10a9 9 0 1 1 .7 6"/>
+            </svg>
+            ${APP.t("ctaClearFilters")}
+          </button>
+        `;
+        filters.querySelectorAll("select").forEach(field => { state[field.name] = field.value; });
+        document.getElementById("reset-filters-btn").addEventListener("click", resetFilters);
+      }
+
+      function resetFilters() {
+        filters.querySelectorAll("select").forEach(field => {
+          field.selectedIndex = 0;
+          state[field.name] = field.value;
+        });
+        renderGrid();
+      }
+
+      function renderGrid() {
+        const zh = APP.lang === "zh";
+        const results = filterAndSortVehicles();
+        const grid = document.getElementById("catalog-grid");
+        const empty = document.getElementById("empty-state-mount");
+        const url = new URL(location.href);
+
+        filters.querySelectorAll("select").forEach(field => {
+          if (field.selectedIndex > 0) url.searchParams.set(field.name, field.value);
+          else url.searchParams.delete(field.name);
+          field.parentElement.classList.toggle("has-filter", field.selectedIndex > 0);
+        });
+        if (url.href !== location.href) history.replaceState(null, "", url);
+
+        document.getElementById("results-count-label").textContent = zh
+          ? `${results.length} 款车型`
+          : `${results.length} ${results.length === 1 ? "vehicle" : "vehicles"}`;
+
+        empty.hidden = results.length !== 0;
+        grid.innerHTML = results.map(v => APP.renderVehicleCardHTML(v, compare.control(v))).join("");
+        if (!results.length) {
+          empty.innerHTML = `
+            ${APP.ICONS.search}
+            <h2>${zh ? "暂无匹配车辆" : "No matching vehicles"}</h2>
+            <p>${zh ? "试试其他条件，或请销售顾问帮您找车。" : "Try a different filter or ask our sales team to help you find a vehicle."}</p>
+            <div>
+              <button type="button" class="btn btn-aurora" id="empty-clear-btn">${APP.t("ctaClearFilters")}</button>
+              <button type="button" class="btn btn-outline" data-open-inquiry="">${APP.t("ctaContactSales")}</button>
+            </div>
+          `;
+          document.getElementById("empty-clear-btn").addEventListener("click", resetFilters);
+        }
+        APP.observeReveals(grid);
+      }
+
+      filters.addEventListener("change", ({ target }) => {
+        state[target.name] = target.value;
+        renderGrid();
+      });
+
+      function renderCollection() {
+        renderControls();
+        renderGrid();
+      }
+      document.addEventListener("DOMContentLoaded", renderCollection);
+      window.addEventListener("yolo:langchange", renderCollection);
+    })();
+  </script>
+</body>
+</html>

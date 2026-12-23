@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml" />
+  <title>About us | YOLO-Motor</title>
+  <meta name="description" content="Meet the people behind YOLO-Motor in Guangzhou, Tema and Accra. Follow a car from sourcing to its handover in Ghana." />
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/editorial.css" />
+</head>
+<body>
+  <div id="site-header-mount"></div>
+
+  <main id="about-main"></main>
+
+  <div id="site-footer-mount"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    (function () {
+      const APP = window.YOLO_APP;
+
+      function renderAbout() {
+        const zh = APP.lang === "zh";
+        const main = document.getElementById("about-main");
+        document.title = (zh ? "关于我们" : "About us") + " | YOLO-Motor";
+
+        main.innerHTML = `
+          <header class="editorial-hero">
+            <img src="assets/media/atelier-hero-port.jpg" alt="" fetchpriority="high" />
+            <div class="container">
+              <div class="ed-label">${zh ? "关于我们" : "About us"}</div>
+              <h1>${zh ? "认识 YOLO-Motor" : "Inside YOLO-Motor"}</h1>
+              <nav class="ed-nav" aria-label="${APP.t("navAbout")}">
+                <a href="#company">${zh ? "公司简介" : "Company"}</a>
+                <a href="#team">${zh ? "我们的团队" : "Our team"}</a>
+                <a href="#awards">${zh ? "荣誉资质" : "Recognition"}</a>
+                <a href="#csr">${zh ? "社会责任" : "Community"}</a>
+              </nav>
+            </div>
+          </header>
+
+          <section class="ed-section" id="company">
+            <div class="container ed-split">
+              <div class="reveal">
+                <span class="ed-label">01 &nbsp; / &nbsp; ${APP.t("navAboutCompany")}</span>
+                <h2 class="ed-title">${zh ? "从广州南沙，<br>到阿克拉展厅" : "From Guangzhou<br>to Accra"}</h2>
+                <p class="ed-text">${zh
+                  ? "我们在广州为加纳客户甄选新车与二手车。车辆抵达特马港后，当地团队负责清关和交付前检查。到阿克拉 Spintex Road 展厅，您可以体验实车、了解当地报价，再决定哪一款适合自己。"
+                  : "We source new and pre-owned vehicles in Guangzhou for drivers in Ghana. Our team in Tema handles customs and inspects each car before it reaches Spintex Road in Accra. Visit the showroom to try the seats, review local prices and find your fit."}</p>
+                <a href="vehicles.html" class="ed-link">${APP.t("ctaExploreVehicles")} ${APP.ICONS.arrowUpRight}</a>
+              </div>
+              <div class="ed-photo reveal-curtain">
+                <img src="assets/media/atelier-hero-showroom.jpg" alt="${zh ? "展厅中的 SUV" : "SUV on the showroom floor"}" loading="lazy" />
+              </div>
+            </div>
+          </section>
+
+          <section class="ed-section ed-panel" id="team">
+            <div class="container">
+              <div class="reveal">
+                <span class="ed-label">02 &nbsp; / &nbsp; ${APP.t("navAboutTeam")}</span>
+                <h2 class="ed-title">${zh ? "认识您的交付团队" : "Meet your delivery team"}</h2>
+              </div>
+              <div class="ed-columns">
+                <article class="reveal">
+                  <div class="ed-label">${zh ? "广州 · 中国" : "Guangzhou, CN"}</div>
+                  <h3>David Chen</h3>
+                  <p class="ed-text">${zh ? "负责国内采购，核对车辆配置，并安排南沙港发运。" : "David leads sourcing, checks trim options and coordinates sailings from Nansha."}</p>
+                </article>
+                <article class="reveal">
+                  <div class="ed-label">${zh ? "特马 · 加纳" : "Tema, GH"}</div>
+                  <h3>Emmanuel Tetteh</h3>
+                  <p class="ed-text">${zh ? "负责特马港进口清关，带队完成车辆检查与混动系统检测。" : "Emmanuel oversees customs clearance, inspections and hybrid diagnostics at Tema Port."}</p>
+                </article>
+                <article class="reveal">
+                  <div class="ed-label">${zh ? "阿克拉 · 加纳" : "Accra, GH"}</div>
+                  <h3>Samuel Boateng</h3>
+                  <p class="ed-text">${zh ? "负责阿克拉展厅，接待到店客户，协调个人与车队交车事宜。" : "Samuel runs the Accra showroom and arranges handovers for individual drivers and fleets."}</p>
+                </article>
+              </div>
+            </div>
+          </section>
+
+          <section class="ed-section" id="awards">
+            <div class="container ed-split">
+              <div class="reveal">
+                <span class="ed-label">03 &nbsp; / &nbsp; ${APP.t("navAboutAwards")}</span>
+                <h2 class="ed-title">${zh ? "资质与行业荣誉" : "Credentials &amp; awards"}</h2>
+              </div>
+              <ul class="honors-list reveal">
+                <li><time>2026</time> ${zh ? "年度混动与车队合作伙伴" : "Hybrid &amp; Fleet Partner of the Year"}</li>
+                <li><time>2026</time> ${zh ? "加纳跨境汽车品牌信任奖" : "Trusted Cross-Border Automotive Brand, Ghana"}</li>
+                <li><time>2025</time> ${zh ? "中国汽车出口备案资质" : "Vehicle export registration, China"}</li>
+              </ul>
+            </div>
+          </section>
+
+          <section class="ed-section ed-panel" id="csr">
+            <div class="container ed-split">
+              <div class="ed-photo reveal-curtain">
+                <img src="assets/media/cinema-smart-cabin.jpg" alt="${zh ? "电动汽车座舱" : "Inside an electric vehicle"}" loading="lazy" />
+              </div>
+              <div class="reveal">
+                <span class="ed-label">04 &nbsp; / &nbsp; ${zh ? "社会责任" : "Community"}</span>
+                <h2 class="ed-title">${zh ? "培养加纳本地汽车技师" : "Training the next generation of EV technicians"}</h2>
+                <p class="ed-text">${zh
+                  ? "我们携手阿克拉和特马的技术院校，为青年技师提供实训机会，学习电动汽车安全操作、混动系统诊断和日常维保。"
+                  : "With technical schools in Accra and Tema, we offer hands-on workshops in EV safety, hybrid diagnostics and maintenance for young technicians."}</p>
+                <button type="button" class="btn btn-aurora" data-open-inquiry="">${zh ? "洽谈合作" : "Partner with us"} ${APP.ICONS.arrowUpRight}</button>
+              </div>
+            </div>
+          </section>
+        `;
+
+        APP.observeReveals(main);
+      }
+
+      document.addEventListener("DOMContentLoaded", renderAbout);
+      window.addEventListener("yolo:langchange", renderAbout);
+    })();
+  </script>
+</body>
+</html>
